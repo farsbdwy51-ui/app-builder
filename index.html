@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="اكتب عايز تطبيق إيه، وهو يبنيه لك جاهز">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="باني التطبيقات">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<title>باني التطبيقات</title>
+<style>
+  :root{
+    --bg:#0b1220; --card:#151d2e; --card2:#0f1626; --line:#27324c;
+    --txt:#eef2ff; --dim:#98a6c6; --acc:#3ddc97; --acc2:#2ec584;
+    --err:#ff8b8b; --warn:#ffcf70;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);
+    font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif}
+  body{max-width:560px;margin:0 auto;min-height:100dvh;
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(104px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
+  h1{font-size:18px;margin:0;font-weight:700}
+  .gear{background:transparent;border:1px solid var(--line);color:var(--txt);
+    border-radius:12px;padding:10px 12px;font-size:16px;font-family:inherit;cursor:pointer}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+  label{display:block;font-size:15px;color:var(--dim);margin:2px 0 8px}
+  input,textarea{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:13px;padding:14px;font-size:17px;font-family:inherit}
+  input:focus,textarea:focus{outline:none;border-color:var(--acc)}
+  .field{margin-bottom:12px}
+  button.main{width:100%;border:0;border-radius:15px;padding:17px;font-size:19px;font-weight:800;
+    font-family:inherit;color:#04170f;background:var(--acc);cursor:pointer}
+  button.main:active{background:var(--acc2)}
+  button.main:disabled{opacity:.5}
+  button.ghost{width:100%;border:1px solid var(--line);background:transparent;color:var(--txt);
+    border-radius:14px;padding:14px;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer;margin-top:9px}
+  .hint{font-size:13px;color:var(--dim);line-height:1.6;margin-top:10px}
+  .mini{background:transparent;border:0;color:var(--dim);font-size:14px;font-family:inherit;
+    text-decoration:underline;cursor:pointer;padding:6px}
+  .install{background:#10241c;border-color:#1d4a37;padding:12px 14px}
+  .install .row b{color:var(--acc)}
+  .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .row b{font-size:17px}
+
+  /* chat */
+  #chat{display:flex;flex-direction:column;gap:12px}
+  .b{max-width:92%;border-radius:18px;padding:13px 15px;font-size:16px;line-height:1.6;
+    word-wrap:break-word;white-space:pre-wrap;position:relative}
+  .b.u{align-self:flex-start;background:var(--acc);color:#04170f;font-weight:600;border-bottom-right-radius:6px}
+  .b.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
+  .b.a.err{color:var(--err);border-color:#5a2430;background:#221019}
+  .b.a.warn{color:var(--warn);border-color:#4f4020;background:#221c0f}
+  .b .spin{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:15px}
+  .dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);
+    animation:sp .8s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .appwrap{max-width:100%;width:100%;align-self:flex-end;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;padding:10px;border-bottom-left-radius:6px}
+  .appwrap .cap{font-size:14px;color:var(--dim);margin:2px 4px 8px}
+  iframe.preview{width:100%;height:360px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
+
+  /* composer */
+  #composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 65%,rgba(11,18,32,.85));
+    padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:20}
+  #composer .inner{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+  #input{min-height:52px;max-height:120px;border-radius:16px;padding:14px;font-size:17px;resize:none;line-height:1.5}
+  #send{flex:none;border:0;border-radius:16px;width:58px;height:52px;font-size:22px;font-weight:800;
+    background:var(--acc);color:#04170f;font-family:inherit;cursor:pointer}
+  #send:disabled{opacity:.5}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:20px;
+    padding:9px 13px;font-size:14px;font-family:inherit;cursor:pointer}
+
+  /* fullscreen app */
+  #fs{position:fixed;inset:0;background:var(--bg);z-index:50;display:flex;flex-direction:column}
+  #fs iframe{flex:1;border:0;background:#fff;width:100%}
+  .fsbar{display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+  .fsbar button{border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:12px;
+    padding:10px 14px;font-size:15px;font-family:inherit;cursor:pointer}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🛠️ باني التطبيقات</h1>
+  <button class="gear" id="gear" type="button" aria-label="الإعدادات">⚙️</button>
+</header>
+
+<div class="card" id="settings" hidden>
+  <div class="field">
+    <label for="key">مفتاح API</label>
+    <input id="key" type="password" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="AIza...">
+  </div>
+  <div class="field">
+    <label for="model">اسم الموديل</label>
+    <input id="model" type="text" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="gemini-2.5-flash">
+  </div>
+  <button class="main" id="save" type="button">حفظ</button>
+  <button class="mini" id="clearKey" type="button">مسح المفتاح من المتصفح</button>
+  <div class="hint">المفتاح بيتحفظ على الجهاز ده بس، ومش بيتبعت لحد غير جوجل.</div>
+</div>
+
+<div class="card install" id="installCard" hidden>
+  <div class="row"><b>خليه على شاشتك</b></div>
+  <button class="main" id="installBtn" type="button">ثبّت التطبيق 📲</button>
+  <div class="hint" id="installHint" hidden></div>
+</div>
+
+<main id="chat" aria-live="polite"></main>
+
+<div class="chips" id="chips" hidden>
+  <button class="chip" type="button" data-ex="تطبيق يحسب مصاريفي اليومية ويسجلها ويعرض مجموع الشهر">حاسبة مصاريف</button>
+  <button class="chip" type="button" data-ex="تطبيق تذكير مواعيدي، أكتب الميعاد وهو ينبهني">تذكير مواعيد</button>
+  <button class="chip" type="button" data-ex="تطبيق عدّاد أذكار أحط فيه الذكر وأعدّه">عدّاد أذكار</button>
+</div>
+
+<form id="composer" autocomplete="off">
+  <div class="inner">
+    <textarea id="input" rows="1" placeholder="اكتب عايز تطبيق إيه…"></textarea>
+    <button id="send" type="submit" aria-label="ابعت">➤</button>
+  </div>
+</form>
+
+<div id="fs" hidden>
+  <div class="fsbar">
+    <button type="button" id="fsClose">✕ اقفل</button>
+    <button type="button" id="fsDl">حمّل ⬇️</button>
+  </div>
+  <iframe id="fsFrame" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-downloads" title="التطبيق"></iframe>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var K_KEY="appgen_key_v1", K_MODEL="appgen_model_v1", K_OPEN="appgen_open_v1", K_CHAT="appgen_chat_v2";
+  var DEFAULT_MODEL="gemini-2.5-flash";
+  var MAX_WAIT=180000;
+  var $=function(id){return document.getElementById(id);};
+  var state=[], busy=false, installEvent=null, fsHtml="";
+
+  function scrollBottom(){
+    try{ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}); }catch(e){}
+  }
+
+  /* ---------- storage ---------- */
+  function loadSettings(){
+    var k="", m=DEFAULT_MODEL, open=false;
+    try{
+      k=localStorage.getItem(K_KEY)||"";
+      m=localStorage.getItem(K_MODEL)||DEFAULT_MODEL;
+      open=localStorage.getItem(K_OPEN)==="1";
+    }catch(e){}
+    $("key").value=k;
+    $("model").value=m||DEFAULT_MODEL;
+    $("settings").hidden = k ? !open : false;
+    return k;
+  }
+  function saveSettings(){
+    var k=$("key").value.trim();
+    var m=($("model").value.trim()||DEFAULT_MODEL);
+    try{
+      localStorage.setItem(K_KEY,k);
+      localStorage.setItem(K_MODEL,m);
+      localStorage.setItem(K_OPEN,"1");
+    }catch(e){
+      alert("المتصفح مش بيسمح بالحفظ هنا.");
+      return;
+    }
+    $("model").value=m;
+    $("settings").hidden=true;
+    if(k){
+      var b=addBot("تمام، جاهز ✅ اكتب عايز تطبيق إيه.");
+      state.push({k:"t",t:"تمام، جاهز ✅ اكتب عايز تطبيق إيه."});
+      persist(); scrollBottom();
+    }
+  }
+  function loadChat(){
+    try{ state=JSON.parse(localStorage.getItem(K_CHAT)||"[]"); }catch(e){ state=[]; }
+    if(!(state instanceof Array)) state=[];
+  }
+  function persist(){
+    for(var tries=0; tries<6; tries++){
+      try{ localStorage.setItem(K_CHAT,JSON.stringify(state)); return; }
+      catch(e){
+        if(state.length>1) state=state.slice(1); else { try{localStorage.removeItem(K_CHAT);}catch(e2){} return; }
+      }
+    }
+  }
+
+  /* ---------- chat rendering ---------- */
+  function addUser(text){
+    var d=document.createElement("div");
+    d.className="b u"; d.textContent=text;
+    $("chat").appendChild(d);
+    $("chips").hidden=true;
+    scrollBottom();
+    return d;
+  }
+  function addBot(text,kind){
+    var d=document.createElement("div");
+    d.className="b a"+(kind?" "+kind:"");
+    d.textContent=text;
+    $("chat").appendChild(d);
+    scrollBottom();
+    return d;
+  }
+  function addWorking(){
+    var d=document.createElement("div");
+    d.className="b a";
+    var s=document.createElement("div");
+    s.className="spin";
+    var dot=document.createElement("div"); dot.className="dot";
+    var txt=document.createElement("div"); txt.textContent="ببعمله… 0 ثانية";
+    s.appendChild(dot); s.appendChild(txt);
+    d.appendChild(s);
+    $("chat").appendChild(d);
+    scrollBottom();
+    var t0=Date.now();
+    var tick=setInterval(function(){
+      var sec=Math.round((Date.now()-t0)/1000);
+      txt.textContent = sec<20 ? ("ببعمله… "+sec+" ثانية")
+        : ("لسه شغال… "+sec+" ثانية. التطبيق الكبير بياخد دقيقة أو دقيقتين");
+    },1000);
+    return {el:d, stop:function(){ clearInterval(tick); }};
+  }
+
+  function withShim(html){
+    if(/<head[^>]*>/i.test(html)) return html.replace(/<head([^>]*)>/i, "<head$1>"+SHIM);
+    if(/<html[^>]*>/i.test(html)) return html.replace(/<html([^>]*)>/i, "<html$1>"+SHIM);
+    return SHIM+html;
+  }
+
+  function addAppCard(html, caption){
+    var wrap=document.createElement("div");
+    wrap.className="appwrap";
+
+    var cap=document.createElement("div");
+    cap.className="cap";
+    cap.textContent=caption||"اتعمل ✅ ده تطبيقك، شغّله من هنا";
+    wrap.appendChild(cap);
+
+    var fr=document.createElement("iframe");
+    fr.className="preview";
+    fr.setAttribute("sandbox","allow-scripts allow-forms allow-modals allow-popups allow-downloads");
+    fr.setAttribute("title","تطبيقك");
+    fr.srcdoc=withShim(html);
+    wrap.appendChild(fr);
+
+    var dl=document.createElement("button");
+    dl.type="button"; dl.className="main"; dl.textContent="حمّل التطبيق ⬇️";
+    dl.style.marginTop="10px";
+    dl.addEventListener("click",function(){ downloadHtml(html); });
+    wrap.appendChild(dl);
+
+    var big=document.createElement("button");
+    big.type="button"; big.className="ghost"; big.textContent="كبّره وشغّله على الشاشة كلها";
+    big.addEventListener("click",function(){ openFull(html); });
+    wrap.appendChild(big);
+
+    var sh=document.createElement("button");
+    sh.type="button"; sh.className="ghost"; sh.textContent="شاركه 📤";
+    sh.addEventListener("click",function(){ shareHtml(html); });
+    wrap.appendChild(sh);
+
+    $("chat").appendChild(wrap);
+    scrollBottom();
+    return wrap;
+  }
+
+  function render(){
+    $("chat").innerHTML="";
+    state.forEach(function(m){
+      if(m.k==="u") addUser(m.t||"");
+      else if(m.k==="t") addBot(m.t||"");
+      else if(m.k==="a") addAppCard(m.h||"", m.c||"اتعمل ✅ ده تطبيقك، شغّله من هنا");
+    });
+    if(!state.length){
+      addBot("اكتب عايز تطبيق إيه وأنا أعملهولك على طول 👇");
+      $("chips").hidden=false;
+    }
+    scrollBottom();
+  }
+
+  /* ---------- actions ---------- */
+  function downloadHtml(html){
+    try{
+      var blob=new Blob([html],{type:"text/html;charset=utf-8"});
+      var u=URL.createObjectURL(blob);
+      var a=document.createElement("a");
+      a.href=u; a.download="app.html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ try{URL.revokeObjectURL(u);}catch(e){} },10000);
+    }catch(e){
+      addBot("التحميل مش شغال هنا. جرّب تفتحه من تاب جديد.","err");
+    }
+  }
+  function shareHtml(html){
+    try{
+      var file=new File([html],"app.html",{type:"text/html"});
+      if(navigator.canShare && navigator.canShare({files:[file]})){
+        navigator.share({files:[file],title:"تطبيقي"}).catch(function(){});
+        return;
+      }
+    }catch(e){}
+    downloadHtml(html);
+  }
+  function openFull(html){
+    fsHtml=html;
+    $("fsFrame").srcdoc=withShim(html);
+    $("fs").hidden=false;
+    try{ document.body.style.overflow="hidden"; }catch(e){}
+  }
+  function closeFull(){
+    $("fs").hidden=true;
+    $("fsFrame").srcdoc="";
+    try{ document.body.style.overflow=""; }catch(e){}
+  }
+
+  /* ---------- the model ---------- */
+  function extractHtml(t){
+    if(!t) return "";
+    var s=String(t).trim();
+    var fence=s.match(/```(?:html|HTML)?\s*([\s\S]*?)```/);
+    if(fence && /<html[\s>]/i.test(fence[1])) s=fence[1].trim();
+    var i=s.search(/<!DOCTYPE html|<html[\s>]/i);
+    if(i>0) s=s.slice(i);
+    var end=s.toLowerCase().lastIndexOf("</html>");
+    if(end!==-1) s=s.slice(0,end+7);
+    if(!/<html[\s>]/i.test(s) || !/<\/html>/i.test(s)) return "";
+    if(s.length<80) return "";
+    return s;
+  }
+
+  // The preview iframe is sandboxed without allow-same-origin, so real localStorage throws there.
+  // This in-memory stand-in keeps a generated app's own preview working.
+  var SHIM='<script>try{window.localStorage.getItem("__probe__");}catch(e){(function(){'+
+    'function mk(){var m={};var api={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},'+
+    'setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];},clear:function(){m={};},'+
+    'key:function(i){return Object.keys(m)[i]||null;}};'+
+    'Object.defineProperty(api,"length",{get:function(){return Object.keys(m).length;}});return api;}'+
+    'try{Object.defineProperty(window,"localStorage",{value:mk(),configurable:true});}catch(x){}'+
+    'try{Object.defineProperty(window,"sessionStorage",{value:mk(),configurable:true});}catch(x){}'+
+    '})();}<\/script>';
+
+  function buildSys(){
+    return [
+      "You are a senior product designer and front-end engineer. You build complete, polished mobile web apps from a short Arabic description.",
+      "",
+      "OUTPUT",
+      "Return ONE complete HTML5 file and nothing else: it starts with <!DOCTYPE html> and ends with </html>. No explanation, no markdown, no code fences, no text before or after.",
+      "",
+      "TECHNICAL RULES",
+      "- All CSS inside <style> and all JS inside <script>, in that same file. No external libraries, CDNs, web fonts, remote images or network calls.",
+      "- It must work fully offline when opened from a downloaded file on a phone.",
+      "- Arabic (simple Egyptian dialect), <html lang=\"ar\" dir=\"rtl\">, mobile-first for a 360px screen, and still correct on a desktop screen.",
+      "- Persist the user's data in localStorage under one namespaced key so it survives closing the app.",
+      "- No placeholders: every button does something real, no '...' sections, no lorem ipsum, no dead links.",
+      "",
+      "DESIGN QUALITY - this matters as much as the function",
+      "- Modern, clean, confident. One accent colour, a calm background, generous spacing, rounded cards, soft shadows.",
+      "- System font stack, clear hierarchy, 16px or larger body text, comfortable line height.",
+      "- Tap targets 48px or larger. Sticky bottom bar for the main action. Friendly empty states in Arabic with a call to action.",
+      "- Real icons: inline SVG or emoji. Never a broken image or a placeholder box.",
+      "- Feedback for every action: a toast or inline confirmation, and a confirm step before deleting the user's data.",
+      "- Numbers and dates formatted for Arabic readers; currency in EGP unless the user says otherwise.",
+      "- Keep it compact (aim under 60KB of code) so it opens instantly.",
+      "",
+      "If the description is vague, choose the most useful concrete version of it and build that fully."
+    ].join("\n");
+  }
+
+  function previousPrompts(){
+    var out=[];
+    for(var i=0;i<state.length && out.length<4;i++){
+      if(state[i].k==="u" && state[i].t) out.push(state[i].t);
+    }
+    return out.reverse();
+  }
+
+  function generate(prompt){
+    var key=$("key").value.trim();
+    var model=($("model").value.trim()||DEFAULT_MODEL).replace(/^models\//,"");
+
+    if(!key){
+      $("settings").hidden=false;
+      addBot("أول مرة بس: حط مفتاح API في ⚙️ الإعدادات فوق، وبعدها ابعت عايز تطبيق إيه.","warn");
+      scrollBottom();
+      return;
+    }
+
+    var prior=previousPrompts();
+    var userText=prompt;
+    if(prior.length){
+      userText="طلباته السابقة في نفس المحادثة (لو طلبه الجديد تعديل، طبّقه على آخر تطبيق):\n- "+prior.join("\n- ")+
+        "\n\nطلبه الجديد:\n"+prompt;
+    }
+
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+
+      encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
+    var body={
+      system_instruction:{parts:[{text:buildSys()}]},
+      contents:[{role:"user",parts:[{text:userText}]}],
+      generationConfig:{temperature:0.85,maxOutputTokens:65536}
+    };
+
+    var work=addWorking();
+    busy=true; $("send").disabled=true;
+    var ctrl=null, abortT=null;
+    try{ ctrl=new AbortController(); }catch(e){}
+    var opts={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)};
+    if(ctrl){ opts.signal=ctrl.signal; abortT=setTimeout(function(){ try{ctrl.abort();}catch(e){} },MAX_WAIT); }
+
+    function done(){ work.stop(); busy=false; $("send").disabled=false; }
+
+    fetch(url,opts).then(function(res){
+      return res.text().then(function(raw){
+        var data=null;
+        try{ data=JSON.parse(raw); }catch(e){}
+        return {res:res,data:data};
+      });
+    }).then(function(r){
+      if(abortT) clearTimeout(abortT);
+      var res=r.res, data=r.data;
+      work.el.parentNode.removeChild(work.el);
+      done();
+
+      if(!res.ok){
+        var emsg=(data&&data.error&&data.error.message)||"";
+        var st=(data&&data.error&&data.error.status)||"";
+        var m;
+        if(res.status===400||res.status===401||res.status===403){
+          m=/api key not valid|api_key_invalid|invalid api key|permission/i.test(emsg+" "+st)
+            ? "المفتاح غلط أو مش شغال. راجع مفتاح API في ⚙️."
+            : "في حاجة غلط في المفتاح أو الموديل. راجع ⚙️ الإعدادات.";
+        } else if(res.status===404){ m="اسم الموديل غلط. جرّب gemini-2.5-flash في ⚙️."; }
+        else if(res.status===429){ m="طلبات كتير أو الخدمة مزنوقة. استنى دقيقة وجرّب تاني."; }
+        else if(res.status>=500){ m="خدمة جوجل واقعة دلوقتي. جرّب بعد شوية."; }
+        else { m="حصلت مشكلة ("+res.status+"). جرّب تاني."; }
+        addBot(m,"err"); persist(); scrollBottom();
+        return;
+      }
+
+      var cand=data&&data.candidates&&data.candidates[0];
+      if(!cand){
+        var bm=(data&&data.promptFeedback&&data.promptFeedback.blockReason)
+          ? "الموديل رفض الطلب ده. جرّب تكتبه بطريقة تانية."
+          : "مفيش رد من الموديل. جرّب تاني.";
+        addBot(bm,"err"); persist(); scrollBottom();
+        return;
+      }
+
+      var parts=(cand.content&&cand.content.parts)||[];
+      var txt=parts.map(function(x){return x.text||"";}).join("");
+      var html=extractHtml(txt);
+
+      if(!html){
+        var clean=String(txt||"").trim();
+        if(clean.length>0 && clean.length<1200){
+          addBot(clean);
+          state.push({k:"t",t:clean});
+          persist(); scrollBottom();
+        } else {
+          addBot("الرد مكانش كود HTML كامل. جرّب تطلب تاني.","err");
+          persist(); scrollBottom();
+        }
+        return;
+      }
+
+      var cap=(cand.finishReason==="MAX_TOKENS")
+        ? "اتعمل، بس طلع طويل واتقطع، ممكن يكون ناقص ⚠️"
+        : "اتعمل ✅ ده تطبيقك، شغّله من هنا";
+      addAppCard(html,cap);
+      state.push({k:"a",h:html,c:cap,p:prompt});
+      persist(); scrollBottom();
+    }).catch(function(err){
+      if(abortT) clearTimeout(abortT);
+      if(work.el.parentNode) work.el.parentNode.removeChild(work.el);
+      done();
+      var m=(err && (err.name==="AbortError"||String(err).indexOf("abort")>-1))
+        ? "خد وقت طويل أوي. جرّب تاني، أو اطلب تطبيق أصغر."
+        : "مفيش اتصال بالنت، أو جوجل رفضت الطلب. جرّب تاني.";
+      addBot(m,"err"); persist(); scrollBottom();
+    });
+  }
+
+  /* ---------- install ---------- */
+  function isStandalone(){
+    try{
+      return (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+             navigator.standalone===true;
+    }catch(e){ return false; }
+  }
+  function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent||""); }
+  function showInstall(){
+    if(isStandalone()){ $("installCard").hidden=true; return; }
+    $("installCard").hidden=false;
+    if(installEvent){
+      $("installBtn").hidden=false; $("installHint").hidden=true;
+    } else if(isIOS()){
+      $("installBtn").hidden=true; $("installHint").hidden=false;
+      $("installHint").textContent="من سفاري: اضغط زر المشاركة ⬆️ تحت، وبعدين (إضافة إلى الشاشة الرئيسية).";
+    } else {
+      $("installBtn").hidden=true; $("installHint").hidden=false;
+      $("installHint").textContent="من قائمة المتصفح (⋮) فوق: اختار (إضافة إلى الشاشة الرئيسية).";
+    }
+  }
+  function doInstall(){
+    if(!installEvent) return;
+    installEvent.prompt();
+    installEvent.userChoice.then(function(c){
+      if(c && c.outcome==="accepted"){ $("installCard").hidden=true; }
+    }).catch(function(){});
+  }
+
+  /* ---------- wiring ---------- */
+  $("gear").addEventListener("click",function(){
+    $("settings").hidden=!$("settings").hidden;
+    if(!$("settings").hidden){ try{ $("settings").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
+  });
+  $("save").addEventListener("click",saveSettings);
+  $("clearKey").addEventListener("click",function(){
+    try{ localStorage.removeItem(K_KEY); localStorage.setItem(K_OPEN,"1"); }catch(e){}
+    $("key").value="";
+    $("settings").hidden=false;
+  });
+  $("installBtn").addEventListener("click",doInstall);
+  $("fsClose").addEventListener("click",closeFull);
+  $("fsDl").addEventListener("click",function(){ if(fsHtml) downloadHtml(fsHtml); });
+
+  $("composer").addEventListener("submit",function(e){
+    e.preventDefault();
+    if(busy) return;
+    var v=$("input").value.trim();
+    if(!v){ $("input").focus(); return; }
+    $("input").value="";
+    addUser(v);
+    state.push({k:"u",t:v});
+    persist();
+    generate(v);
+  });
+
+  var chips=document.querySelectorAll(".chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click",function(){
+      $("input").value=this.getAttribute("data-ex")||"";
+      $("input").focus();
+    });
+  }
+
+  window.addEventListener("beforeinstallprompt",function(e){
+    e.preventDefault(); installEvent=e; showInstall();
+  });
+  window.addEventListener("appinstalled",function(){
+    installEvent=null; $("installCard").hidden=true;
+  });
+
+  loadSettings();
+  loadChat();
+  render();
+  showInstall();
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load",function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
