@@ -1,0 +1,82 @@
+name: Generate app icons
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/icons.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw icons
+        run: |
+          python3 - <<'PY'
+          import zlib, struct
+
+          def chunk(t, d):
+              return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+
+          def render(size, maskable=False, out="icon.png"):
+              S = 2
+              R = 0.60 if maskable else 0.78
+              comp = 0.16 if maskable else 0.20
+              rows = []
+              for y in range(size):
+                  row = bytearray()
+                  for x in range(size):
+                      r = g = b = 0
+                      for sy in range(S):
+                          for sx in range(S):
+                              u = ((x + (sx + 0.5) / S) / size) * 2 - 1
+                              v = ((y + (sy + 0.5) / S) / size) * 2 - 1
+                              t = (v + 1) / 2
+                              cr = int(19 + (9 - 19) * t)
+                              cg = int(34 + (15 - 34) * t)
+                              cb = int(58 + (27 - 58) * t)
+                              d1 = abs(u) ** 0.55 + abs(v) ** 0.55
+                              if d1 <= R:
+                                  cr, cg, cb = 61, 220, 151
+                                  if d1 <= R * 0.58:
+                                      cr, cg, cb = 238, 255, 246
+                              d2 = abs(u - 0.60) ** 0.55 + abs(v + 0.58) ** 0.55
+                              if d2 <= comp:
+                                  cr, cg, cb = 61, 220, 151
+                              r += cr
+                              g += cg
+                              b += cb
+                      n = S * S
+                      row += bytes((r // n, g // n, b // n))
+                  rows.append(bytes(row))
+              raw = b"".join(b"\x00" + row for row in rows)
+              data = (b"\x89PNG\r\n\x1a\n"
+                      + chunk(b"IHDR", struct.pack(">IIBBBBB", size, size, 8, 2, 0, 0, 0))
+                      + chunk(b"IDAT", zlib.compress(raw, 9))
+                      + chunk(b"IEND", b""))
+              with open(out, "wb") as f:
+                  f.write(data)
+              print("wrote", out, len(data), "bytes")
+
+          render(192, False, "icon-192.png")
+          render(512, False, "icon-512.png")
+          render(512, True, "icon-maskable-512.png")
+          render(180, False, "apple-touch-icon.png")
+          PY
+
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+          else
+            git commit -m "Add app icons"
+            git push
+          fi
