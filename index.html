@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
-<meta name="app-version" content="2">
+<meta name="app-version" content="3">
 <meta name="description" content="اكتب عايز تطبيق إيه، وهو يبنيه لك جاهز">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,7 +24,7 @@
   html,body{margin:0;background:var(--bg);color:var(--txt);
     font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif}
   body{max-width:560px;margin:0 auto;min-height:100dvh;
-    padding:calc(10px + env(safe-area-inset-top)) 12px calc(104px + env(safe-area-inset-bottom))}
+    padding:calc(10px + env(safe-area-inset-top)) 12px calc(118px + env(safe-area-inset-bottom))}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 10px}
   h1{font-size:18px;margin:0;font-weight:700}
   .gear{background:transparent;border:1px solid var(--line);color:var(--txt);
@@ -44,10 +44,20 @@
   .hint{font-size:13px;color:var(--dim);line-height:1.6;margin-top:10px}
   .mini{background:transparent;border:0;color:var(--dim);font-size:14px;font-family:inherit;
     text-decoration:underline;cursor:pointer;padding:6px}
-  .install{background:#10241c;border-color:#1d4a37;padding:12px 14px}
-  .install .row b{color:var(--acc)}
   .row{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:8px}
   .row b{font-size:17px}
+
+  /* install */
+  .install{background:#0f2a20;border:1px solid #1f5a41;padding:16px}
+  .install .t{font-size:19px;font-weight:800;color:var(--acc);margin-bottom:4px}
+  .install .s{font-size:14px;color:#bfe8d5;line-height:1.6;margin-bottom:12px}
+  .install button.main{font-size:20px;padding:19px}
+  .steps{list-style:none;margin:0;padding:0}
+  .steps li{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.6;
+    color:var(--txt);padding:7px 0}
+  .steps .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--acc);color:#04170f;
+    font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+  .illu{display:block;width:100%;height:auto;margin:10px 0 4px;border-radius:12px;background:#0c1424}
 
   /* chat */
   #chat{display:flex;flex-direction:column;gap:12px}
@@ -57,6 +67,7 @@
   .b.a{align-self:flex-end;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
   .b.a.err{color:var(--err);border-color:#5a2430;background:#221019}
   .b.a.warn{color:var(--warn);border-color:#4f4020;background:#221c0f}
+  .b .att{display:block;font-size:13px;color:#0a2a1e;opacity:.75;margin-top:6px}
   .b .spin{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:15px}
   .dot{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);
     animation:sp .8s linear infinite;flex:none}
@@ -67,10 +78,19 @@
   iframe.preview{width:100%;height:360px;border:1px solid var(--line);border-radius:14px;background:#fff;display:block}
 
   /* composer */
-  #composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 65%,rgba(11,18,32,.85));
-    padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:20}
-  #composer .inner{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+  #composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(to top,var(--bg) 68%,rgba(11,18,32,.88));
+    padding:8px 12px calc(10px + env(safe-area-inset-bottom));z-index:20}
+  #composer .inner{max-width:560px;margin:0 auto}
+  #pending{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+  .pill{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:20px;padding:7px 10px;font-size:13px;max-width:100%}
+  .pill img{width:26px;height:26px;border-radius:6px;object-fit:cover}
+  .pill span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pill button{background:transparent;border:0;color:var(--dim);font-size:15px;cursor:pointer;padding:0 2px}
+  .bar{display:flex;gap:8px;align-items:flex-end}
   #input{min-height:52px;max-height:120px;border-radius:16px;padding:14px;font-size:17px;resize:none;line-height:1.5}
+  .iconbtn{flex:none;border:1px solid var(--line);background:var(--card);color:var(--txt);border-radius:16px;
+    width:52px;height:52px;font-size:22px;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center}
   #send{flex:none;border:0;border-radius:16px;width:58px;height:52px;font-size:22px;font-weight:800;
     background:var(--acc);color:#04170f;font-family:inherit;cursor:pointer}
   #send:disabled{opacity:.5}
@@ -94,6 +114,36 @@
   <button class="gear" id="gear" type="button" aria-label="الإعدادات">⚙️</button>
 </header>
 
+<div class="card install" id="installCard" hidden>
+  <div class="t">خليه تطبيق على موبايلك</div>
+  <div class="s" id="installSub">أيقونة على الشاشة، وتفتح على طول من غير متصفح.</div>
+  <button class="main" id="installBtn" type="button">ثبّت التطبيق على الموبايل 📲</button>
+  <div id="installSteps" hidden>
+    <svg class="illu" viewBox="0 0 260 130" role="img" aria-label="شكل زر القائمة وخطوة الإضافة للشاشة الرئيسية">
+      <rect x="4" y="4" width="96" height="122" rx="14" fill="#0f1626" stroke="#27324c"/>
+      <rect x="12" y="14" width="66" height="12" rx="6" fill="#1b2740"/>
+      <circle cx="88" cy="20" r="9" fill="#3ddc97"/>
+      <circle cx="88" cy="16.5" r="1.4" fill="#04170f"/>
+      <circle cx="88" cy="20" r="1.4" fill="#04170f"/>
+      <circle cx="88" cy="23.5" r="1.4" fill="#04170f"/>
+      <path d="M99 22 L112 34" stroke="#3ddc97" stroke-width="2" stroke-dasharray="3 3"/>
+      <rect x="114" y="6" width="142" height="118" rx="12" fill="#151d2e" stroke="#27324c"/>
+      <rect x="122" y="16" width="126" height="18" rx="7" fill="#1b2740"/>
+      <rect x="122" y="40" width="126" height="18" rx="7" fill="#1b2740"/>
+      <rect x="122" y="64" width="126" height="22" rx="7" fill="#3ddc97"/>
+      <rect x="122" y="92" width="126" height="18" rx="7" fill="#1b2740"/>
+      <g fill="#04170f" font-size="10" font-weight="700" text-anchor="middle" direction="rtl">
+        <text x="185" y="77">إضافة إلى الشاشة الرئيسية</text>
+      </g>
+    </svg>
+    <ol class="steps">
+      <li><span class="n">١</span><span>اضغط النقط التلاتة <b>⋮</b> فوق في المتصفح.</span></li>
+      <li><span class="n">٢</span><span>اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</span></li>
+      <li><span class="n">٣</span><span>اضغط <b>«إضافة»</b>، وبعدها هتلاقي الأيقونة على شاشتك.</span></li>
+    </ol>
+  </div>
+</div>
+
 <div class="card" id="settings" hidden>
   <div class="field">
     <label for="key">مفتاح API</label>
@@ -108,12 +158,6 @@
   <div class="hint">المفتاح بيتحفظ على الجهاز ده بس، ومش بيتبعت لحد غير جوجل.</div>
 </div>
 
-<div class="card install" id="installCard" hidden>
-  <div class="row"><b>خليه على شاشتك</b></div>
-  <button class="main" id="installBtn" type="button">ثبّت التطبيق 📲</button>
-  <div class="hint" id="installHint" hidden></div>
-</div>
-
 <main id="chat" aria-live="polite"></main>
 
 <div class="chips" id="chips" hidden>
@@ -124,10 +168,15 @@
 
 <form id="composer" autocomplete="off">
   <div class="inner">
-    <textarea id="input" rows="1" placeholder="اكتب عايز تطبيق إيه…"></textarea>
-    <button id="send" type="submit" aria-label="ابعت">➤</button>
+    <div id="pending"></div>
+    <div class="bar">
+      <button class="iconbtn" id="clip" type="button" aria-label="ارفع صورة أو ملف">📎</button>
+      <textarea id="input" rows="1" placeholder="اكتب عايز تطبيق إيه… أو ارفع صورة"></textarea>
+      <button id="send" type="submit" aria-label="ابعت">➤</button>
+    </div>
   </div>
 </form>
+<input id="file" type="file" accept="image/*,application/pdf,.txt,.md,.csv,.json" multiple hidden>
 
 <div id="fs" hidden>
   <div class="fsbar">
@@ -142,9 +191,9 @@
   "use strict";
   var K_KEY="appgen_key_v1", K_MODEL="appgen_model_v1", K_OPEN="appgen_open_v1", K_CHAT="appgen_chat_v2";
   var DEFAULT_MODEL="gemini-2.5-flash";
-  var MAX_WAIT=180000;
+  var MAX_WAIT=180000, MAX_FILE=8*1024*1024, MAX_TEXT=200000;
   var $=function(id){return document.getElementById(id);};
-  var state=[], busy=false, installEvent=null, fsHtml="";
+  var state=[], busy=false, installEvent=null, fsHtml="", pending=[];
 
   function scrollBottom(){
     try{ window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"}); }catch(e){}
@@ -176,11 +225,7 @@
     }
     $("model").value=m;
     $("settings").hidden=true;
-    if(k){
-      var b=addBot("تمام، جاهز ✅ اكتب عايز تطبيق إيه.");
-      state.push({k:"t",t:"تمام، جاهز ✅ اكتب عايز تطبيق إيه."});
-      persist(); scrollBottom();
-    }
+    if(k) botMsg("تمام، جاهز ✅ اكتب عايز تطبيق إيه، أو ارفع صورة بزرار 📎.");
   }
   function loadChat(){
     try{ state=JSON.parse(localStorage.getItem(K_CHAT)||"[]"); }catch(e){ state=[]; }
@@ -196,9 +241,16 @@
   }
 
   /* ---------- chat rendering ---------- */
-  function addUser(text){
+  function addUser(text,names){
     var d=document.createElement("div");
-    d.className="b u"; d.textContent=text;
+    d.className="b u";
+    d.appendChild(document.createTextNode(text||""));
+    if(names && names.length){
+      var a=document.createElement("span");
+      a.className="att";
+      a.textContent="📎 "+names.join("، ");
+      d.appendChild(a);
+    }
     $("chat").appendChild(d);
     $("chips").hidden=true;
     scrollBottom();
@@ -211,6 +263,12 @@
     $("chat").appendChild(d);
     scrollBottom();
     return d;
+  }
+  function botMsg(text,kind){
+    addBot(text,kind);
+    state.push({k:"t",t:text});
+    persist();
+    scrollBottom();
   }
   function addWorking(){
     var d=document.createElement("div");
@@ -231,6 +289,15 @@
     },1000);
     return {el:d, stop:function(){ clearInterval(tick); }};
   }
+
+  var SHIM='<script>try{window.localStorage.getItem("__probe__");}catch(e){(function(){'+
+    'function mk(){var m={};var api={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},'+
+    'setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];},clear:function(){m={};},'+
+    'key:function(i){return Object.keys(m)[i]||null;}};'+
+    'Object.defineProperty(api,"length",{get:function(){return Object.keys(m).length;}});return api;}'+
+    'try{Object.defineProperty(window,"localStorage",{value:mk(),configurable:true});}catch(x){}'+
+    'try{Object.defineProperty(window,"sessionStorage",{value:mk(),configurable:true});}catch(x){}'+
+    '})();}<\/script>';
 
   function withShim(html){
     if(/<head[^>]*>/i.test(html)) return html.replace(/<head([^>]*)>/i, "<head$1>"+SHIM);
@@ -278,15 +345,78 @@
   function render(){
     $("chat").innerHTML="";
     state.forEach(function(m){
-      if(m.k==="u") addUser(m.t||"");
+      if(m.k==="u") addUser(m.t||"",m.n||null);
       else if(m.k==="t") addBot(m.t||"");
       else if(m.k==="a") addAppCard(m.h||"", m.c||"اتعمل ✅ ده تطبيقك، شغّله من هنا");
     });
     if(!state.length){
-      addBot("اكتب عايز تطبيق إيه وأنا أعملهولك على طول 👇");
+      addBot("اكتب عايز تطبيق إيه وأنا أعملهولك على طول 👇\nأو ارفع صورة بزرار 📎 وأنا أشتغل منها.");
       $("chips").hidden=false;
     }
     scrollBottom();
+  }
+
+  /* ---------- attachments ---------- */
+  function renderPending(){
+    var box=$("pending");
+    box.innerHTML="";
+    pending.forEach(function(a,i){
+      var p=document.createElement("div");
+      p.className="pill";
+      if(a.thumb){
+        var im=document.createElement("img");
+        im.src=a.thumb; im.alt="";
+        p.appendChild(im);
+      } else {
+        var ic=document.createElement("span");
+        ic.textContent="📄";
+        p.appendChild(ic);
+      }
+      var nm=document.createElement("span");
+      nm.textContent=a.name;
+      p.appendChild(nm);
+      var x=document.createElement("button");
+      x.type="button"; x.textContent="✕";
+      x.addEventListener("click",function(){ pending.splice(i,1); renderPending(); });
+      p.appendChild(x);
+      box.appendChild(p);
+    });
+  }
+
+  function addFiles(files){
+    if(!files || !files.length) return;
+    var list=Array.prototype.slice.call(files);
+    var left=list.length;
+    list.forEach(function(f){
+      if(f.size>MAX_FILE){
+        botMsg("الملف «"+f.name+"» كبير أوي. جرّب ملف أصغر من 8 ميجا.","warn");
+        if(--left===0) renderPending();
+        return;
+      }
+      var isImg=/^image\//.test(f.type||"");
+      var isPdf=(f.type==="application/pdf");
+      var isTxt=/^text\//.test(f.type||"")||/\.(txt|md|csv|json)$/i.test(f.name||"");
+      var rd=new FileReader();
+      rd.onload=function(){
+        if(isImg||isPdf){
+          var d=String(rd.result||"");
+          var b64=d.indexOf(",")>-1 ? d.slice(d.indexOf(",")+1) : "";
+          pending.push({name:f.name||"صورة",type:f.type||"image/jpeg",b64:b64,thumb:isImg?d:null});
+        } else if(isTxt){
+          pending.push({name:f.name||"ملف",type:"text/plain",text:String(rd.result||"").slice(0,MAX_TEXT)});
+        } else {
+          botMsg("الملف ده مش مدعوم. جرّب صورة أو PDF أو ملف نص.","warn");
+        }
+        if(--left===0) renderPending();
+      };
+      rd.onerror=function(){
+        botMsg("مقدرتش أقرا الملف «"+f.name+"». جرّب تاني.","err");
+        if(--left===0) renderPending();
+      };
+      if(isImg||isPdf) rd.readAsDataURL(f);
+      else if(isTxt) rd.readAsText(f);
+      else { botMsg("الملف ده مش مدعوم. جرّب صورة أو PDF أو ملف نص.","warn"); if(--left===0) renderPending(); }
+    });
   }
 
   /* ---------- actions ---------- */
@@ -299,7 +429,7 @@
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(function(){ try{URL.revokeObjectURL(u);}catch(e){} },10000);
     }catch(e){
-      addBot("التحميل مش شغال هنا. جرّب تفتحه من تاب جديد.","err");
+      botMsg("التحميل مش شغال هنا. جرّب تفتحه من تاب جديد.","err");
     }
   }
   function shareHtml(html){
@@ -339,20 +469,9 @@
     return s;
   }
 
-  // The preview iframe is sandboxed without allow-same-origin, so real localStorage throws there.
-  // This in-memory stand-in keeps a generated app's own preview working.
-  var SHIM='<script>try{window.localStorage.getItem("__probe__");}catch(e){(function(){'+
-    'function mk(){var m={};var api={getItem:function(k){return Object.prototype.hasOwnProperty.call(m,k)?m[k]:null;},'+
-    'setItem:function(k,v){m[k]=String(v);},removeItem:function(k){delete m[k];},clear:function(){m={};},'+
-    'key:function(i){return Object.keys(m)[i]||null;}};'+
-    'Object.defineProperty(api,"length",{get:function(){return Object.keys(m).length;}});return api;}'+
-    'try{Object.defineProperty(window,"localStorage",{value:mk(),configurable:true});}catch(x){}'+
-    'try{Object.defineProperty(window,"sessionStorage",{value:mk(),configurable:true});}catch(x){}'+
-    '})();}<\/script>';
-
   function buildSys(){
     return [
-      "You are a senior product designer and front-end engineer. You build complete, polished mobile web apps from a short Arabic description.",
+      "You are a senior product designer and front-end engineer. You build complete, polished mobile web apps from a short Arabic description, and you can read attached images and files.",
       "",
       "OUTPUT",
       "Return ONE complete HTML5 file and nothing else: it starts with <!DOCTYPE html> and ends with </html>. No explanation, no markdown, no code fences, no text before or after.",
@@ -363,6 +482,11 @@
       "- Arabic (simple Egyptian dialect), <html lang=\"ar\" dir=\"rtl\">, mobile-first for a 360px screen, and still correct on a desktop screen.",
       "- Persist the user's data in localStorage under one namespaced key so it survives closing the app.",
       "- No placeholders: every button does something real, no '...' sections, no lorem ipsum, no dead links.",
+      "",
+      "ATTACHMENTS AND UPLOADS",
+      "- If the user attached a photo or a file, read it and build what it shows or describes. Do not ask what it is.",
+      "- If the app you build needs the user to add photos, receipts, documents or any file, include a real working file input: a big Arabic button (for example 'زوّد صورة'), <input type=\"file\" accept=\"image/*\">, read the file locally with FileReader, show a preview thumbnail, keep it as a data URL in localStorage, and give a way to delete it. Use it in the app's own logic (for example total the receipt, list the photos, show the document).",
+      "- Never upload anything anywhere. Everything stays on the device.",
       "",
       "DESIGN QUALITY - this matters as much as the function",
       "- Modern, clean, confident. One accent colour, a calm background, generous spacing, rounded cards, soft shadows.",
@@ -385,17 +509,13 @@
     return out.reverse();
   }
 
-  function generate(prompt){
+  function generate(prompt, attachments){
     var key=$("key").value.trim();
     var model=($("model").value.trim()||DEFAULT_MODEL).replace(/^models\//,"");
 
     if(!key){
       $("settings").hidden=false;
-      var warn="أول مرة بس: حط مفتاح API في ⚙️ الإعدادات فوق، وبعدها ابعت عايز تطبيق إيه.";
-      addBot(warn,"warn");
-      state.push({k:"t",t:warn});
-      persist();
-      scrollBottom();
+      botMsg("أول مرة بس: حط مفتاح API في ⚙️ الإعدادات فوق، وبعدها ابعت عايز تطبيق إيه.","warn");
       return;
     }
 
@@ -406,11 +526,20 @@
         "\n\nطلبه الجديد:\n"+prompt;
     }
 
+    var parts=[{text:userText}];
+    (attachments||[]).forEach(function(a){
+      if(a.b64){
+        parts.push({inline_data:{mime_type:a.type||"image/jpeg",data:a.b64}});
+      } else if(a.text){
+        parts.push({text:"\n\n--- ملف مرفق: "+a.name+" ---\n"+a.text});
+      }
+    });
+
     var url="https://generativelanguage.googleapis.com/v1beta/models/"+
       encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(key);
     var body={
       system_instruction:{parts:[{text:buildSys()}]},
-      contents:[{role:"user",parts:[{text:userText}]}],
+      contents:[{role:"user",parts:parts}],
       generationConfig:{temperature:0.85,maxOutputTokens:65536}
     };
 
@@ -432,7 +561,7 @@
     }).then(function(r){
       if(abortT) clearTimeout(abortT);
       var res=r.res, data=r.data;
-      work.el.parentNode.removeChild(work.el);
+      if(work.el.parentNode) work.el.parentNode.removeChild(work.el);
       done();
 
       if(!res.ok){
@@ -444,10 +573,11 @@
             ? "المفتاح غلط أو مش شغال. راجع مفتاح API في ⚙️."
             : "في حاجة غلط في المفتاح أو الموديل. راجع ⚙️ الإعدادات.";
         } else if(res.status===404){ m="اسم الموديل غلط. جرّب gemini-2.5-flash في ⚙️."; }
+        else if(res.status===413){ m="الصورة أو الملف كبير أوي. جرّب صورة أصغر."; }
         else if(res.status===429){ m="طلبات كتير أو الخدمة مزنوقة. استنى دقيقة وجرّب تاني."; }
         else if(res.status>=500){ m="خدمة جوجل واقعة دلوقتي. جرّب بعد شوية."; }
         else { m="حصلت مشكلة ("+res.status+"). جرّب تاني."; }
-        addBot(m,"err"); state.push({k:"t",t:m}); persist(); scrollBottom();
+        botMsg(m,"err");
         return;
       }
 
@@ -456,25 +586,20 @@
         var bm=(data&&data.promptFeedback&&data.promptFeedback.blockReason)
           ? "الموديل رفض الطلب ده. جرّب تكتبه بطريقة تانية."
           : "مفيش رد من الموديل. جرّب تاني.";
-        addBot(bm,"err"); state.push({k:"t",t:bm}); persist(); scrollBottom();
+        botMsg(bm,"err");
         return;
       }
 
-      var parts=(cand.content&&cand.content.parts)||[];
-      var txt=parts.map(function(x){return x.text||"";}).join("");
+      var rparts=(cand.content&&cand.content.parts)||[];
+      var txt=rparts.map(function(x){return x.text||"";}).join("");
       var html=extractHtml(txt);
 
       if(!html){
         var clean=String(txt||"").trim();
         if(clean.length>0 && clean.length<1200){
-          addBot(clean);
-          state.push({k:"t",t:clean});
-          persist(); scrollBottom();
+          botMsg(clean);
         } else {
-          var bad="الرد مكانش كود HTML كامل. جرّب تطلب تاني.";
-          addBot(bad,"err");
-          state.push({k:"t",t:bad});
-          persist(); scrollBottom();
+          botMsg("الرد مكانش كود HTML كامل. جرّب تطلب تاني.","err");
         }
         return;
       }
@@ -492,7 +617,7 @@
       var m=(err && (err.name==="AbortError"||String(err).indexOf("abort")>-1))
         ? "خد وقت طويل أوي. جرّب تاني، أو اطلب تطبيق أصغر."
         : "مفيش اتصال بالنت، أو جوجل رفضت الطلب. جرّب تاني.";
-      addBot(m,"err"); state.push({k:"t",t:m}); persist(); scrollBottom();
+      botMsg(m,"err");
     });
   }
 
@@ -508,13 +633,15 @@
     if(isStandalone()){ $("installCard").hidden=true; return; }
     $("installCard").hidden=false;
     if(installEvent){
-      $("installBtn").hidden=false; $("installHint").hidden=true;
-    } else if(isIOS()){
-      $("installBtn").hidden=true; $("installHint").hidden=false;
-      $("installHint").textContent="من سفاري: اضغط زر المشاركة ⬆️ تحت، وبعدين (إضافة إلى الشاشة الرئيسية).";
+      $("installBtn").hidden=false;
+      $("installSteps").hidden=true;
+      $("installSub").textContent="أيقونة على الشاشة، وتفتح على طول من غير متصفح.";
     } else {
-      $("installBtn").hidden=true; $("installHint").hidden=false;
-      $("installHint").textContent="من قائمة المتصفح (⋮) فوق: اختار (إضافة إلى الشاشة الرئيسية).";
+      $("installBtn").hidden=true;
+      $("installSteps").hidden=false;
+      $("installSub").textContent = isIOS()
+        ? "من سفاري: اضغط زر المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية»."
+        : "دوس على النقط التلاتة ⋮ فوق في المتصفح، وبعدين «إضافة إلى الشاشة الرئيسية».";
     }
   }
   function doInstall(){
@@ -540,16 +667,26 @@
   $("fsClose").addEventListener("click",closeFull);
   $("fsDl").addEventListener("click",function(){ if(fsHtml) downloadHtml(fsHtml); });
 
+  $("clip").addEventListener("click",function(){ $("file").click(); });
+  $("file").addEventListener("change",function(){
+    addFiles(this.files);
+    try{ this.value=""; }catch(e){}
+  });
+
   $("composer").addEventListener("submit",function(e){
     e.preventDefault();
     if(busy) return;
     var v=$("input").value.trim();
-    if(!v){ $("input").focus(); return; }
+    var atts=pending.slice();
+    if(!v && !atts.length){ $("input").focus(); return; }
+    if(!v && atts.length) v="اعمل التطبيق اللي في المرفق ده.";
+    var names=atts.map(function(a){ return a.name; });
     $("input").value="";
-    addUser(v);
-    state.push({k:"u",t:v});
+    pending=[]; renderPending();
+    addUser(v,names);
+    state.push({k:"u",t:v,n:names.length?names:null});
     persist();
-    generate(v);
+    generate(v,atts);
   });
 
   var chips=document.querySelectorAll(".chip");
