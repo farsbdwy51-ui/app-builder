@@ -1,7 +1,7 @@
 /* باني التطبيقات - service worker
    Same-origin: network first, fall back to cache so the app opens offline.
    Cross-origin (the Gemini API call) is never cached or intercepted. */
-var CACHE = "appgen-v1";
+var CACHE = "appgen-v3";
 var ASSETS = [
   "./",
   "./index.html",
