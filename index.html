@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1220">
+<meta name="app-version" content="2">
 <meta name="description" content="اكتب عايز تطبيق إيه، وهو يبنيه لك جاهز">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -390,7 +391,10 @@
 
     if(!key){
       $("settings").hidden=false;
-      addBot("أول مرة بس: حط مفتاح API في ⚙️ الإعدادات فوق، وبعدها ابعت عايز تطبيق إيه.","warn");
+      var warn="أول مرة بس: حط مفتاح API في ⚙️ الإعدادات فوق، وبعدها ابعت عايز تطبيق إيه.";
+      addBot(warn,"warn");
+      state.push({k:"t",t:warn});
+      persist();
       scrollBottom();
       return;
     }
@@ -443,7 +447,7 @@
         else if(res.status===429){ m="طلبات كتير أو الخدمة مزنوقة. استنى دقيقة وجرّب تاني."; }
         else if(res.status>=500){ m="خدمة جوجل واقعة دلوقتي. جرّب بعد شوية."; }
         else { m="حصلت مشكلة ("+res.status+"). جرّب تاني."; }
-        addBot(m,"err"); persist(); scrollBottom();
+        addBot(m,"err"); state.push({k:"t",t:m}); persist(); scrollBottom();
         return;
       }
 
@@ -452,7 +456,7 @@
         var bm=(data&&data.promptFeedback&&data.promptFeedback.blockReason)
           ? "الموديل رفض الطلب ده. جرّب تكتبه بطريقة تانية."
           : "مفيش رد من الموديل. جرّب تاني.";
-        addBot(bm,"err"); persist(); scrollBottom();
+        addBot(bm,"err"); state.push({k:"t",t:bm}); persist(); scrollBottom();
         return;
       }
 
@@ -467,7 +471,9 @@
           state.push({k:"t",t:clean});
           persist(); scrollBottom();
         } else {
-          addBot("الرد مكانش كود HTML كامل. جرّب تطلب تاني.","err");
+          var bad="الرد مكانش كود HTML كامل. جرّب تطلب تاني.";
+          addBot(bad,"err");
+          state.push({k:"t",t:bad});
           persist(); scrollBottom();
         }
         return;
@@ -486,7 +492,7 @@
       var m=(err && (err.name==="AbortError"||String(err).indexOf("abort")>-1))
         ? "خد وقت طويل أوي. جرّب تاني، أو اطلب تطبيق أصغر."
         : "مفيش اتصال بالنت، أو جوجل رفضت الطلب. جرّب تاني.";
-      addBot(m,"err"); persist(); scrollBottom();
+      addBot(m,"err"); state.push({k:"t",t:m}); persist(); scrollBottom();
     });
   }
 
